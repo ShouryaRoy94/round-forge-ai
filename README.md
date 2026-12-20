@@ -2,6 +2,49 @@
 
 Round Forge AI is an adaptive mock-interview platform built as a Gradle/Spring Boot backend and an Angular standalone frontend. It guides a candidate through intake, blueprint creation, a persisted live interview, and rubric-backed evaluation. Users register with email and a password; the backend stores BCrypt password hashes in PostgreSQL and issues signed JWTs.
 
+## System at a glance
+
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
+```mermaid
+flowchart LR
+    rBrowser["Candidate browser"]
+    rAngular["Angular frontend"]
+    rApi["Spring Boot API"]
+    rPostgres[("PostgreSQL 16")]
+    rGemini["Google Gemini API"]
+
+    rBrowser -->|"uses"| rAngular
+    rAngular -->|"REST and SSE"| rApi
+    rApi -->|"persists sessions and reports"| rPostgres
+    rApi -->|"backend model calls"| rGemini
+```
+
+## Interview workflow
+
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
+```mermaid
+flowchart TD
+    rCandidate["Candidate"]
+    rIntake["1. Resume and job description"]
+    rReview["2. Review extracted context"]
+    rBlueprint["3. Build topic blueprint"]
+    rLive["4. Adaptive live interview"]
+    rEvaluation["5. Async rubric evaluation"]
+    rReport["Report and study checklist"]
+    rSessionData[("Persisted interview data")]
+
+    rCandidate -->|"provides context"| rIntake
+    rIntake -->|"typed candidate profile"| rReview
+    rReview -->|"approved context"| rBlueprint
+    rBlueprint -->|"topics and rubrics"| rLive
+    rLive -->|"transcript"| rEvaluation
+    rEvaluation -->|"scores and feedback"| rReport
+    rIntake -->|"saves"| rSessionData
+    rBlueprint -->|"saves"| rSessionData
+    rLive -->|"saves turns and state"| rSessionData
+    rEvaluation -->|"saves report"| rSessionData
+```
+
 ## Repository layout
 
 ```text
