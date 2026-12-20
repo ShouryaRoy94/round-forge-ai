@@ -31,7 +31,6 @@ Bring a resume and a target role. Round Forge AI creates an interview plan, cond
 
 The frontend and REST API have separate public HTTPS URLs. The browser calls the API directly; the API owns authentication, interview logic, persistence, and server-side model calls.
 
-<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
 ```mermaid
 flowchart LR
     browser["Candidate browser"]
@@ -57,7 +56,6 @@ flowchart LR
 
 ### 🔄 A session that moves you forward
 
-<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
 ```mermaid
 flowchart LR
     candidate["Candidate"]
