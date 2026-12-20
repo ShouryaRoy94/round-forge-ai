@@ -167,4 +167,4 @@ The Angular dev server starts at `http://localhost:4200` and proxies `/api` to t
 - **Port already in use:** Stop the other process using 4200 or 8080, or configure a different port.
 - **Docker Desktop is unavailable:** Use Neon as described above; the app can run without local Docker.
 
-This is a local development setup, not a production security review. Before deployment, add password reset and email verification, use a managed secret store, review token storage (HttpOnly secure cookies are preferable for production), use a shared rate limiter, configure backups/retention, and verify provider terms for the intended users and region.
+This is a local development setup, not a production security review. For Render and Neon deployment instructions, see the [production deployment guide](render-neon-deployment.md). The guide also documents the remaining security and operational limitations to address before processing real candidate data or scaling the application.

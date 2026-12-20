@@ -71,7 +71,8 @@ More detail:
 - [Implementation guide](docs/implementation.md)
 - [REST and SSE API contract](docs/api-contract.md)
 - [Local setup, Neon, Gemini, and troubleshooting](docs/development.md)
+- [Production deployment to Render and Neon](docs/render-neon-deployment.md)
 
 ## Current status
 
-The application has local email/password authentication, typed interview contracts, Flyway migrations, backend endpoints, frontend feature routes, and development infrastructure. Email verification/password reset and production-grade token storage, rate limiting, and durable evaluation jobs still need to be added before production deployment.
+The repository includes Render container deployment configuration, Neon-compatible PostgreSQL connectivity, and Flyway-managed schema creation. Before handling real candidate data or scaling out, review the security and operational limitations in the [production deployment guide](docs/render-neon-deployment.md), including email verification/password reset, browser token storage, shared rate limiting, and durable evaluation jobs.
