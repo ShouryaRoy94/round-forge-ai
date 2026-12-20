@@ -37,7 +37,7 @@ services:
       context: ./frontend
     environment:
       PORT: 80
-      BACKEND_URL: http://backend:8080
+      API_BASE_URL: http://localhost:8080
     ports:
       - "127.0.0.1:4200:80"
     depends_on:

@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { InterviewApiService } from '../../core/interview-api.service';
 import { InterviewSession, InterviewTurn } from '../../core/models';
 import { FeedbackService } from '../../core/feedback.service';
+import { apiUrl } from '../../core/api-config';
 
 interface ChatMessage {
   role: 'CANDIDATE' | 'INTERVIEWER';
@@ -182,7 +183,7 @@ export class LiveComponent implements OnInit {
     this.messages.update(messages => [...messages, { role: 'INTERVIEWER', content: '' }]);
     this.busy.set(true);
     const token = sessionStorage.getItem('roundforge.accessToken') ?? '';
-    fetch(`/api/interviews/${this.sessionId}/turns/stream`, {
+    fetch(apiUrl(`/api/interviews/${this.sessionId}/turns/stream`), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

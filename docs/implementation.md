@@ -1,6 +1,6 @@
 # Round Forge AI implementation guide
 
-This guide maps the implemented workflow to source folders and runtime behavior. For endpoint payloads, see the [API contract](api-contract.md); for environment setup, see [local development](development.md).
+This guide maps the implemented production workflow to source folders and runtime behavior. For deployed infrastructure, see the [Render and Neon deployment guide](render-neon-deployment.md); for endpoint payloads, see the [API contract](api-contract.md). Local-only setup is documented separately in [development.md](development.md).
 
 ## Source map
 
@@ -107,21 +107,20 @@ flowchart TD
 - Registration and login are public endpoints. Passwords are stored as BCrypt hashes; protected interview endpoints require a signed JWT and query session data by both session ID and authenticated user ID.
 - The Angular HTTP interceptors attach JWT and correlation headers. API errors are routed to the shared toast UI; auth errors are shown in the sign-in modal.
 - The backend returns RFC 7807 problem details, assigns a correlation ID, and records LLM phase, model label, latency, and outcome in `llm_audit_logs`.
-- Keep model keys and JWT signing secrets in local environment variables or a secret manager, never in the frontend.
+- Keep model keys, database credentials, and JWT signing secrets in Render's environment settings or another secret manager, never in source control or frontend assets. `API_BASE_URL` is a public API origin, not a secret.
 
-## Local implementation checks
+## Build and test checks
 
-Run these from the repository root in PowerShell:
+Run the backend tests and frontend production build before deploying. The frontend Docker build uses the Node version required by Angular:
 
 ```powershell
 Set-Location backend
 .\gradlew.bat test
-Set-Location ..\frontend
-npm ci
-npm run build
+Set-Location ..
+docker build -f frontend\Dockerfile frontend
 ```
 
-For Docker-based development, `docker compose up --build -d` starts PostgreSQL, the API, and the frontend. Flyway applies the schema migrations when the backend starts.
+For local development only, `docker compose up --build -d` starts PostgreSQL, the API, and the frontend. Flyway applies schema migrations when the backend connects to the configured database. This local stack is not the production deployment.
 
 ## Extending the implementation
 

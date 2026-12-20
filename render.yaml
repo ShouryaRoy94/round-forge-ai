@@ -1,14 +1,13 @@
 services:
-  - type: pserv
+  - type: web
     name: round-forge-api
     runtime: docker
     plan: 0.5c-512mb
-    region: oregon
+    region: singapore
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
+    healthCheckPath: /actuator/health
     envVars:
-      - key: PORT
-        value: 10000
       - key: SPRING_DATASOURCE_URL
         sync: false
       - key: SPRING_DATASOURCE_USERNAME
@@ -21,15 +20,17 @@ services:
         sync: false
       - key: GEMINI_MODEL
         value: gemini-3.5-flash-lite
+      - key: PREPGUARD_CORS_ALLOWED_ORIGINS
+        sync: false
 
   - type: web
     name: round-forge-web
     runtime: docker
     plan: 0.5c-512mb
-    region: oregon
+    region: singapore
     dockerfilePath: ./frontend/Dockerfile
     dockerContext: ./frontend
     healthCheckPath: /
     envVars:
-      - key: BACKEND_URL
-        value: http://round-forge-api:10000
+      - key: API_BASE_URL
+        sync: false

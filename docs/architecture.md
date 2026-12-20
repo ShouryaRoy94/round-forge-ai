@@ -1,10 +1,10 @@
-# Round Forge AI architecture
+# Round Forge AI production architecture
 
 See the [detailed architecture diagram](../.github/modernize/assessment/engines/facts/architecture-diagram.md) for the application layers and component relationships, and the [implementation guide](implementation.md) for source locations and workflow details.
 
-## Deployment view
+## Production deployment view
 
-Locally, Compose runs the Angular site, Spring Boot API, and PostgreSQL. In the Render deployment, the public Angular/Nginx service proxies REST and SSE requests to a private Spring Boot service, which connects to Neon PostgreSQL. Gemini is called only by the backend.
+Render hosts the public Angular/Nginx frontend and the public Spring Boot API as separate services, each with its own HTTPS URL. The browser calls the API directly using the frontend's runtime `API_BASE_URL`; the API allows the configured frontend origin through CORS and connects to Neon PostgreSQL over TLS. Gemini is called only by the backend. Local Compose is a separate development-only topology.
 
 <!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
 ```mermaid
@@ -17,7 +17,7 @@ flowchart LR
     end
     subgraph dProduction["Render and Neon"]
         dRenderWeb["Public Angular and Nginx"]
-        dRenderApi["Private Spring Boot API"]
+        dRenderApi["Public Spring Boot API"]
         dNeon[("Neon PostgreSQL")]
     end
     dGemini["Google Gemini API"]
@@ -26,7 +26,7 @@ flowchart LR
     dWeb -->|"REST and SSE requests"| dApi
     dApi -->|"JPA and Flyway"| dDb
     dBrowser -->|"web interface"| dRenderWeb
-    dRenderWeb -->|"REST and SSE requests"| dRenderApi
+    dBrowser -->|"direct REST API access"| dRenderApi
     dRenderApi -->|"TLS, JPA, and Flyway"| dNeon
     dApi -->|"Spring AI model calls"| dGemini
     dRenderApi -->|"Spring AI model calls"| dGemini
@@ -54,7 +54,7 @@ flowchart LR
 ## Runtime shape
 
 - `backend/` is a Java 21 / Spring Boot 3.5 service built with Gradle. Spring Data JPA and Flyway persist interview state and reports in PostgreSQL JSONB columns. Spring AI uses the Gemini Developer API by default.
-- `frontend/` is an Angular standalone app with feature routes, signal-based state, functional interceptors, and native `fetch` streaming for SSE.
+- `frontend/` is an Angular standalone app with feature routes, signal-based state, functional interceptors, and native `fetch` streaming for SSE. In production, `API_BASE_URL` is injected at container startup; local development uses the Angular `/api` proxy.
 - `docker-compose.yml` runs the web app, API, and pgvector-enabled PostgreSQL image. The schema does not install or use the vector extension yet.
 
 ## Interview flow
@@ -71,9 +71,9 @@ The live room supports optional browser speech recognition for dictation and spe
 
 ## Accounts and isolation
 
-Users register and log in with email/password through `/api/auth`. Passwords are hashed with BCrypt (work factor 12) before they are stored; plaintext passwords are never persisted. The API issues one-hour, HS256 signed JWTs using `PREPGUARD_JWT_SECRET_BASE64`. The key must be generated locally, contain at least 32 random bytes before Base64 encoding, and must never be committed. Every session lookup includes both session ID and authenticated owner ID. The frontend does not contain model credentials.
+Users register and log in with email/password through `/api/auth`. Passwords are hashed with BCrypt (work factor 12) before they are stored; plaintext passwords are never persisted. The API issues one-hour, HS256 signed JWTs using `PREPGUARD_JWT_SECRET_BASE64`, which must be supplied through the production secret configuration and never committed. Every session lookup includes both session ID and authenticated owner ID. The frontend does not contain model credentials.
 
-The browser stores the access token in session storage for the active tab. This is a local-development foundation; production should prefer secure HttpOnly cookies and CSRF protection, add email verification and password reset, and use a managed signing secret. Current rate limiting is process-local and should move to shared infrastructure before horizontal scaling.
+The browser currently stores the access token in session storage for the active tab. This is a production security limitation: before handling sensitive accounts, evaluate a secure HttpOnly cookie design with CSRF protection and implement email verification and password reset. Current rate limiting is process-local and should move to shared infrastructure before horizontal scaling.
 
 ## LLM and data use
 

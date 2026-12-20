@@ -1,6 +1,32 @@
 # Round Forge AI
 
-Round Forge AI is an adaptive mock-interview platform built as a Gradle/Spring Boot backend and an Angular standalone frontend. It guides a candidate through intake, blueprint creation, a persisted live interview, and rubric-backed evaluation. Users register with email and a password; the backend stores BCrypt password hashes in PostgreSQL and issues signed JWTs.
+Round Forge AI is an adaptive mock-interview application deployed as an Angular frontend and a Spring Boot REST API, backed by Neon PostgreSQL. It guides candidates through resume/job intake, interview blueprint creation, a persisted live interview, and rubric-based evaluation. Accounts use email/password authentication; the API stores BCrypt password hashes and issues signed JWTs.
+
+## Production deployment
+
+The production topology uses separate public HTTPS services:
+
+| Component | Production endpoint |
+|---|---|
+| Angular web application | [round-forge-web.onrender.com](https://round-forge-web.onrender.com) |
+| REST and SSE API | [round-forge-api.onrender.com](https://round-forge-api.onrender.com) |
+| PostgreSQL | Neon production branch; never exposed to the browser |
+| LLM provider | Google Gemini API, called only by the backend |
+
+The browser reads the frontend runtime setting `API_BASE_URL` and calls the API's HTTPS URL directly. The API's `PREPGUARD_CORS_ALLOWED_ORIGINS` must match the frontend's exact HTTPS origin. Flyway applies the database schema migrations when the API starts; do not create or alter application tables manually in Neon.
+
+To provision or redeploy the services, configure secrets, verify database migrations, and test the live application, follow the [Render and Neon deployment guide](docs/render-neon-deployment.md). The root [`render.yaml`](render.yaml) defines both Render web services. Keep database credentials, the JWT signing key, and the Gemini API key in Render's environment settings—not in Git or frontend configuration.
+
+## Production readiness
+
+The current deployment is operational infrastructure, not a claim that every security and reliability requirement for sensitive or large-scale use is complete. Before using real candidate data or increasing traffic, review the [production limitations](docs/render-neon-deployment.md#production-limitations-to-resolve-before-real-candidate-data-or-scaling), especially:
+
+- JWTs are currently stored in browser `sessionStorage`; an XSS issue could expose them.
+- Email verification and password reset are not implemented.
+- Rate limiting is process-local, and interview evaluation runs in-process rather than in a durable queue.
+- Database backups/retention, restore drills, monitoring, and provider privacy terms must be configured and reviewed for the intended use.
+
+Do not submit sensitive candidate data to an LLM plan unless its privacy, retention, and regional terms have been reviewed and accepted.
 
 ## System at a glance
 
@@ -10,11 +36,11 @@ flowchart LR
     rBrowser["Candidate browser"]
     rAngular["Angular frontend"]
     rApi["Spring Boot API"]
-    rPostgres[("PostgreSQL 16")]
+    rPostgres[("Neon PostgreSQL")]
     rGemini["Google Gemini API"]
 
     rBrowser -->|"uses"| rAngular
-    rAngular -->|"REST and SSE"| rApi
+    rAngular -->|"HTTPS REST and SSE via API_BASE_URL"| rApi
     rApi -->|"persists sessions and reports"| rPostgres
     rApi -->|"backend model calls"| rGemini
 ```
@@ -50,29 +76,18 @@ flowchart TD
 ```text
 backend/       Spring Boot 3, Java 21, Gradle, Spring AI, PostgreSQL
 frontend/      Angular standalone application
-docs/          Architecture, API contract, and local development notes
+docs/          Production deployment, architecture, API contract, and local setup
 docker-compose.yml
+render.yaml
 ```
 
-## Free local development
+## Documentation
 
-Recommended for a no-cost prototype: Neon Free for PostgreSQL and Gemini Developer API Free for model calls. The backend Gradle wrapper is included.
-
-1. Follow the [step-by-step local setup guide](docs/development.md).
-2. Register at `http://localhost:4200`.
-
-**Free-tier privacy warning:** Google may use unpaid Gemini prompts/responses to improve products and may send them for human review; Google says not to submit personal or sensitive information. Use fabricated resumes/JDs only with the free Gemini tier. For real resumes, use a local model or a provider plan whose data terms meet your needs.
-
-Docker Compose can alternatively run PostgreSQL locally. See [local setup and provider options](docs/development.md).
-
-More detail:
+- [Production deployment to Render and Neon](docs/render-neon-deployment.md)
 - [Architecture and implementation notes](docs/architecture.md)
 - [Architecture diagrams](.github/modernize/assessment/engines/facts/architecture-diagram.md)
 - [Implementation guide](docs/implementation.md)
 - [REST and SSE API contract](docs/api-contract.md)
-- [Local setup, Neon, Gemini, and troubleshooting](docs/development.md)
-- [Production deployment to Render and Neon](docs/render-neon-deployment.md)
+- [Optional local development and troubleshooting](docs/development.md)
 
-## Current status
-
-The repository includes Render container deployment configuration, Neon-compatible PostgreSQL connectivity, and Flyway-managed schema creation. Before handling real candidate data or scaling out, review the security and operational limitations in the [production deployment guide](docs/render-neon-deployment.md), including email verification/password reset, browser token storage, shared rate limiting, and durable evaluation jobs.
+Local development uses Docker Compose or the Angular dev server; localhost URLs and development credentials are for local use only. They are not production service endpoints. See [development.md](docs/development.md).

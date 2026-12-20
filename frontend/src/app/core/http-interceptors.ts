@@ -1,11 +1,12 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
+import { isApiRequest } from './api-config';
 import { FeedbackService } from './feedback.service';
 
 export const jwtInterceptor: HttpInterceptorFn = (request, next) => {
   const token = sessionStorage.getItem('roundforge.accessToken');
-  if (!token || !request.url.startsWith('/api/')) {
+  if (!token || !isApiRequest(request.url)) {
     return next(request);
   }
   return next(request.clone({
@@ -14,6 +15,9 @@ export const jwtInterceptor: HttpInterceptorFn = (request, next) => {
 };
 
 export const correlationInterceptor: HttpInterceptorFn = (request, next) => {
+  if (!isApiRequest(request.url)) {
+    return next(request);
+  }
   const correlationId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
   return next(request.clone({
     setHeaders: { 'X-Correlation-ID': correlationId },
@@ -21,12 +25,13 @@ export const correlationInterceptor: HttpInterceptorFn = (request, next) => {
 };
 
 export const apiErrorInterceptor: HttpInterceptorFn = (request, next) => {
-  if (!request.url.startsWith('/api/')) {
+  if (!isApiRequest(request.url)) {
     return next(request);
   }
 
-  const isAuthRequest = request.url.startsWith('/api/auth/login')
-    || request.url.startsWith('/api/auth/register');
+  const requestPath = new URL(request.url, window.location.origin).pathname;
+  const isAuthRequest = requestPath.startsWith('/api/auth/login')
+    || requestPath.startsWith('/api/auth/register');
   if (isAuthRequest) {
     return next(request);
   }

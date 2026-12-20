@@ -16,7 +16,7 @@ spring:
       connect-timeout: 5s
       read-timeout: 40s
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/roundforge}
+    url: ${SPRING_DATASOURCE_URL}
     username: ${SPRING_DATASOURCE_USERNAME:roundforge}
     password: ${SPRING_DATASOURCE_PASSWORD:roundforge}
   jpa:
@@ -62,7 +62,7 @@ prepguard:
   security:
     jwt-secret-base64: ${PREPGUARD_JWT_SECRET_BASE64}
   cors:
-    allowed-origins: ${PREPGUARD_CORS_ALLOWED_ORIGINS:http://localhost:4200}
+    allowed-origins: ${PREPGUARD_CORS_ALLOWED_ORIGINS}
   limits:
     resume-characters: 50000
     job-description-characters: 30000

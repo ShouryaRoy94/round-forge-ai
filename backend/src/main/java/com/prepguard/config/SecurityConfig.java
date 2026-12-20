@@ -79,7 +79,7 @@ public class SecurityConfig {
 
     @Bean
     CorsConfigurationSource corsConfigurationSource(
-        @Value("${prepguard.cors.allowed-origins:http://localhost:4200}") String allowedOrigins
+        @Value("${prepguard.cors.allowed-origins}") String allowedOrigins
     ) {
         var cors = new CorsConfiguration();
         cors.setAllowedOrigins(Arrays.stream(allowedOrigins.split(","))

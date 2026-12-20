@@ -1,6 +1,8 @@
-# Round Forge AI local setup
+# Round Forge AI local development only
 
-This path keeps the application on your machine, uses Neon Free for hosted PostgreSQL, and uses the Gemini Developer API Free tier for model calls. The free Gemini tier has important privacy and terms restrictions; read the warning below before using it.
+This guide is for local development and testing only. It does not configure production services. For the deployed Render frontend/API and Neon database, follow the [production deployment guide](render-neon-deployment.md).
+
+The examples below use local Docker Compose or a local Angular dev server. The Gemini Developer API Free tier has important privacy and terms restrictions; read the warning below before using it.
 
 ## What is free, and what to choose
 
@@ -95,6 +97,7 @@ Open a PowerShell terminal at the repository root. The following uses the local 
 $env:SPRING_DATASOURCE_URL = 'jdbc:postgresql://localhost:5432/roundforge'
 $env:SPRING_DATASOURCE_USERNAME = 'roundforge'
 $env:SPRING_DATASOURCE_PASSWORD = 'change-me-locally'
+$env:PREPGUARD_CORS_ALLOWED_ORIGINS = 'http://localhost:4200'
 $env:GEMINI_API_KEY = 'YOUR_GEMINI_API_KEY'
 $env:PREPGUARD_JWT_SECRET_BASE64 = 'YOUR_GENERATED_BASE64_SECRET'
 Set-Location backend

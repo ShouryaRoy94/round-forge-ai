@@ -1,4 +1,6 @@
-# API contract
+# Production API contract
+
+The deployed REST API is available at the public HTTPS URL shown by the Render `round-forge-api` service. Endpoint paths below are relative to that origin. The Angular frontend uses its runtime `API_BASE_URL` setting to call the API directly. Configure the API's `PREPGUARD_CORS_ALLOWED_ORIGINS` to the exact public frontend origin; never use a localhost origin in production.
 
 `POST /api/auth/register` and `POST /api/auth/login` are public. Every other `/api/**` route requires a Round Forge JWT. The API scopes session endpoints to the authenticated user's UUID. JSON errors use RFC 7807.
 

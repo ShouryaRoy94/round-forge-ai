@@ -1,11 +1,11 @@
 # Production deployment on Render and Neon
 
-This guide deploys the Angular frontend and Spring Boot API as separate Render services and uses Neon for PostgreSQL. The public frontend proxies `/api` requests (including SSE) to the private API service; the API is not directly exposed to the internet. Flyway applies the database migrations automatically when the API starts.
+This guide deploys the Angular frontend and Spring Boot REST API as separate public Render services and uses Neon for PostgreSQL. Each Render service has its own HTTPS URL. The browser calls the API's public HTTPS URL directly, and the API accepts browser requests only from the configured frontend origin. Flyway applies the database migrations automatically when the API starts.
 
 ## Before you deploy
 
 - Push this repository to a GitHub repository accessible to Render.
-- Create a Neon project in the same or a nearby region as the Render services.
+- The Render Blueprint is set to Singapore to match the services shown in your Render screenshot. Keep the Neon project in Singapore or a nearby region where possible.
 - Have a Gemini API key ready. The key stays in the backend environment, never in the frontend.
 - Generate a new signing key for production. Do not reuse your local or development key:
 
@@ -49,20 +49,22 @@ The application tables are `evaluation_reports`, `interview_sessions`, `intervie
 ## 2. Deploy with the Render Blueprint
 
 1. In the [Render Dashboard](https://dashboard.render.com/), choose **New → Blueprint** and connect this repository.
-2. Render reads [`render.yaml`](../render.yaml) and creates:
-   - `round-forge-api`: private Spring Boot API.
-   - `round-forge-web`: public Angular/Nginx frontend, health-checked at `/`.
-3. In the API service's environment settings, provide the three Neon variables above, `PREPGUARD_JWT_SECRET_BASE64` (the generated Base64 value), and `GEMINI_API_KEY`. The blueprint prompts for values marked `sync: false`.
-4. Confirm both services use the same Render region. The API listens on Render's injected `PORT`; the web service proxies to its private internal address.
-5. Deploy. Verify the API service is running and its logs show Flyway completed successfully. Then open the `round-forge-web` `onrender.com` URL and register a test account.
-6. For a custom frontend domain, configure it on the Render web service. The browser uses the same-origin `/api` proxy, so no public API URL or cross-origin setup is needed.
+2. Render reads [`render.yaml`](../render.yaml) and creates two public web services:
+   - `round-forge-api`: Spring Boot REST API, health-checked at `/actuator/health`.
+   - `round-forge-web`: Angular/Nginx frontend, health-checked at `/`.
+3. In the API service's environment settings, provide the three Neon variables above, `PREPGUARD_JWT_SECRET_BASE64` (the generated Base64 value), and `GEMINI_API_KEY`.
+4. Set `PREPGUARD_CORS_ALLOWED_ORIGINS` on the API service to the frontend's exact HTTPS origin, for example `https://round-forge-web.onrender.com` (no trailing slash). If Render assigned a different public hostname, use that exact hostname instead.
+5. Set `API_BASE_URL` on the frontend service to the API's public HTTPS origin, for example `https://round-forge-api.onrender.com` (no trailing slash). Use the actual URL displayed in the Render dashboard.
+6. Confirm both services use the same Render region. The browser calls the API directly; the frontend container only serves the Angular app. The frontend needs no API proxy configuration.
+7. Deploy. Verify both health checks pass and the API logs show Flyway completed successfully. Open the frontend's public URL and register a test account.
+8. For custom domains, set the API's CORS origin to the exact frontend domain and the frontend's `API_BASE_URL` to the API domain, both with `https://`.
 
-The frontend container uses Render's injected `PORT` and `BACKEND_URL`; do not point `BACKEND_URL` at a public API URL. For local Docker Compose, these values are set to port 80 and `http://backend:8080`.
+Render assigns each service its own HTTPS URL. The production `API_BASE_URL` must be that public API origin, not `localhost` or a private Render hostname. For local Docker Compose only, the frontend uses `http://localhost:8080` to call the locally published backend port. The Angular development server continues to use its local `/api` proxy.
 
 ## 3. Verify the deployment
 
 - Load the public frontend over HTTPS and register/login.
-- Confirm authenticated API calls work through the frontend and the API service is running in Render.
+- Confirm authenticated API calls work from the frontend and that the browser's network panel shows requests going to the API's public HTTPS URL. Confirm the API's own public URL responds at `/actuator/health`.
 - Confirm the five application tables and `flyway_schema_history` exist in Neon using the query above.
 - Start an interview with synthetic data, exercise SSE streaming, and verify the completed report persists after an API restart.
 - Review Render and Neon logs, usage, backup/restore settings, and billing alerts.

@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { tap } from 'rxjs';
+import { apiUrl } from './api-config';
 
 export interface AuthResponse {
   accessToken: string;
@@ -16,7 +17,7 @@ export class AuthService {
   readonly displayName = signal(this.readStoredName());
 
   register(email: string, password: string, fullName: string) {
-    return this.http.post<AuthResponse>('/api/auth/register', {
+    return this.http.post<AuthResponse>(apiUrl('/api/auth/register'), {
       email,
       password,
       fullName,
@@ -24,7 +25,7 @@ export class AuthService {
   }
 
   login(email: string, password: string) {
-    return this.http.post<AuthResponse>('/api/auth/login', {
+    return this.http.post<AuthResponse>(apiUrl('/api/auth/login'), {
       email,
       password,
     }).pipe(tap(response => this.save(response)));

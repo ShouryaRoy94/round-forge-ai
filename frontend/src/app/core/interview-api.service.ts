@@ -7,6 +7,7 @@ import {
   InterviewTurn,
   ReportStatus,
 } from './models';
+import { apiUrl } from './api-config';
 
 export interface IntakePayload {
   resumeText: string;
@@ -21,7 +22,7 @@ export interface IntakePayload {
 @Injectable({ providedIn: 'root' })
 export class InterviewApiService {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/interviews';
+  private readonly base = apiUrl('/api/interviews');
 
   list() {
     return this.http.get<InterviewSession[]>(this.base);
