@@ -1,93 +1,159 @@
+<div align="center">
+
 # Round Forge AI
 
-Round Forge AI is an adaptive mock-interview application deployed as an Angular frontend and a Spring Boot REST API, backed by Neon PostgreSQL. It guides candidates through resume/job intake, interview blueprint creation, a persisted live interview, and rubric-based evaluation. Accounts use email/password authentication; the API stores BCrypt password hashes and issues signed JWTs.
+### Practice with purpose. Prepare for the interview that matters.
 
-## Production deployment
+An adaptive mock-interview platform that turns your experience and a job description into a structured, interactive practice session with actionable feedback.
 
-The production topology uses separate public HTTPS services:
+[![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Angular](https://img.shields.io/badge/Angular-22-DD0031?style=for-the-badge&logo=angular&logoColor=white)](https://angular.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Render](https://img.shields.io/badge/Hosted%20on-Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://render.com/)
+[![Neon](https://img.shields.io/badge/Database-Neon-00E599?style=for-the-badge&logo=postgresql&logoColor=111111)](https://neon.tech/)
 
-| Component | Production endpoint |
-|---|---|
-| Angular web application | [round-forge-web.onrender.com](https://round-forge-web.onrender.com) |
-| REST and SSE API | [round-forge-api.onrender.com](https://round-forge-api.onrender.com) |
-| PostgreSQL | Neon production branch; never exposed to the browser |
-| LLM provider | Google Gemini API, called only by the backend |
+[🚀 Open the app](https://round-forge-web.onrender.com) · [🩺 API health](https://round-forge-api.onrender.com/actuator/health) · [📚 Deployment guide](docs/render-neon-deployment.md)
 
-The browser reads the frontend runtime setting `API_BASE_URL` and calls the API's HTTPS URL directly. The API's `PREPGUARD_CORS_ALLOWED_ORIGINS` must match the frontend's exact HTTPS origin. Flyway applies the database schema migrations when the API starts; do not create or alter application tables manually in Neon.
+</div>
 
-To provision or redeploy the services, configure secrets, verify database migrations, and test the live application, follow the [Render and Neon deployment guide](docs/render-neon-deployment.md). The root [`render.yaml`](render.yaml) defines both Render web services. Keep database credentials, the JWT signing key, and the Gemini API key in Render's environment settings—not in Git or frontend configuration.
+---
 
-## Production readiness
+## ✨ Your interview practice, end to end
 
-The current deployment is operational infrastructure, not a claim that every security and reliability requirement for sensitive or large-scale use is complete. Before using real candidate data or increasing traffic, review the [production limitations](docs/render-neon-deployment.md#production-limitations-to-resolve-before-real-candidate-data-or-scaling), especially:
+Bring a resume and a target role. Round Forge AI creates an interview plan, conducts an adaptive interview, and saves a rubric-based report you can use to guide your next round of preparation.
 
-- JWTs are currently stored in browser `sessionStorage`; an XSS issue could expose them.
-- Email verification and password reset are not implemented.
-- Rate limiting is process-local, and interview evaluation runs in-process rather than in a durable queue.
-- Database backups/retention, restore drills, monitoring, and provider privacy terms must be configured and reviewed for the intended use.
+| 🧭 Personalised setup | 🎙️ Adaptive practice | 📊 Useful feedback |
+|---|---|---|
+| Share resume text or a PDF and a job description. Review the extracted candidate context before the interview is generated. | Practise technical, behavioral, system-design, project-deep-dive, or mixed interviews. Answer in a live room with streaming interviewer responses. | Review an overall score, dimension scores, question-level notes, recurring gaps, and a study checklist. Export reports as Markdown or PDF. |
 
-Do not submit sensitive candidate data to an LLM plan unless its privacy, retention, and regional terms have been reviewed and accepted.
+## 🏗️ Production architecture
 
-## System at a glance
+The frontend and REST API have separate public HTTPS URLs. The browser calls the API directly; the API owns authentication, interview logic, persistence, and server-side model calls.
 
-<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
 ```mermaid
 flowchart LR
-    rBrowser["Candidate browser"]
-    rAngular["Angular frontend"]
-    rApi["Spring Boot API"]
-    rPostgres[("Neon PostgreSQL")]
-    rGemini["Google Gemini API"]
+    browser["Candidate browser"]
+    web["Angular web app<br/>Render"]
+    api["Spring Boot API<br/>REST and SSE"]
+    db[("Neon PostgreSQL")]
+    model["Google Gemini API"]
 
-    rBrowser -->|"uses"| rAngular
-    rAngular -->|"HTTPS REST and SSE via API_BASE_URL"| rApi
-    rApi -->|"persists sessions and reports"| rPostgres
-    rApi -->|"backend model calls"| rGemini
+    browser -->|"HTTPS page"| web
+    browser -->|"HTTPS API_BASE_URL"| api
+    api -->|"TLS and Flyway"| db
+    api -->|"Backend model calls"| model
+
+    classDef client fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e,stroke-width:2px
+    classDef service fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
+    classDef storage fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    classDef external fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
+    class browser client
+    class web,api service
+    class db storage
+    class model external
 ```
 
-## Interview workflow
+### 🔄 A session that moves you forward
 
-<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
 ```mermaid
-flowchart TD
-    rCandidate["Candidate"]
-    rIntake["1. Resume and job description"]
-    rReview["2. Review extracted context"]
-    rBlueprint["3. Build topic blueprint"]
-    rLive["4. Adaptive live interview"]
-    rEvaluation["5. Async rubric evaluation"]
-    rReport["Report and study checklist"]
-    rSessionData[("Persisted interview data")]
+flowchart LR
+    candidate["Candidate"]
+    intake["Resume and<br/>job description"]
+    context["Review candidate<br/>context"]
+    plan["Interview<br/>blueprint"]
+    practice["Adaptive live<br/>interview"]
+    evaluate["Rubric-based<br/>evaluation"]
+    report["Report and<br/>study checklist"]
 
-    rCandidate -->|"provides context"| rIntake
-    rIntake -->|"typed candidate profile"| rReview
-    rReview -->|"approved context"| rBlueprint
-    rBlueprint -->|"topics and rubrics"| rLive
-    rLive -->|"transcript"| rEvaluation
-    rEvaluation -->|"scores and feedback"| rReport
-    rIntake -->|"saves"| rSessionData
-    rBlueprint -->|"saves"| rSessionData
-    rLive -->|"saves turns and state"| rSessionData
-    rEvaluation -->|"saves report"| rSessionData
+    candidate --> intake --> context --> plan --> practice --> evaluate --> report
+
+    classDef start fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+    classDef prepare fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
+    classDef interview fill:#ffedd5,stroke:#ea580c,color:#7c2d12,stroke-width:2px
+    classDef outcome fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    class candidate,intake start
+    class context,plan prepare
+    class practice interview
+    class evaluate,report outcome
 ```
 
-## Repository layout
+## 🌟 Highlights
+
+- **Practice tailored to a role:** generate interview topics from the job description and candidate background.
+- **Multiple interview styles:** technical, system design, behavioral, project deep dive, and mixed formats.
+- **Live interaction:** streaming responses, hints, skip/pause controls, and a bounded code-and-architecture scratchpad.
+- **Saved progress:** interview sessions, turns, reports, and study checklist state persist in PostgreSQL.
+- **Secure-by-default foundations:** BCrypt password hashing, signed JWT authentication, ownership-scoped session access, and Flyway-managed database changes.
+- **Production service separation:** Angular and Spring Boot deploy independently; the API URL is supplied to the frontend at container startup through `API_BASE_URL`.
+
+## 🌐 Live services
+
+| Service | URL | Purpose |
+|---|---|---|
+| Web application | [round-forge-web.onrender.com](https://round-forge-web.onrender.com) | Angular user interface |
+| REST API | [round-forge-api.onrender.com](https://round-forge-api.onrender.com) | Authenticated interview endpoints, SSE, and health |
+| Database | Neon production branch | Private PostgreSQL persistence; accessed by the API only |
+
+If you configure custom Render domains, use the actual service URLs in the Render environment settings. `API_BASE_URL` must be the API's HTTPS origin. `PREPGUARD_CORS_ALLOWED_ORIGINS` must exactly match the frontend's HTTPS origin.
+
+## 🚀 Deploy and operate
+
+1. Connect the repository to Render using the root [`render.yaml`](render.yaml) Blueprint.
+2. Set the Neon pooled JDBC URL, database username/password, JWT signing key, and Gemini API key on the API service.
+3. Set `PREPGUARD_CORS_ALLOWED_ORIGINS` on the API and `API_BASE_URL` on the frontend to their respective public HTTPS origins.
+4. Deploy and confirm the API health check and Flyway migrations complete.
+5. Verify the tables in Neon and exercise registration, interview streaming, and report persistence.
+
+Flyway creates and versions the application tables when the API starts. **Do not create the tables manually in Neon's SQL Editor.** Follow the full [Render and Neon deployment guide](docs/render-neon-deployment.md) for environment variables, verification SQL, troubleshooting, and custom domains.
+
+## 🛡️ Production readiness and data handling
+
+The deployment configuration is production-oriented, but some application capabilities still need work before sensitive candidate data or higher scale:
+
+- JWTs are currently stored in browser `sessionStorage`, where an XSS issue could expose them. A reviewed HttpOnly-cookie and CSRF design is a future hardening item.
+- Email verification and password reset are not implemented.
+- Rate limiting is process-local; evaluation runs in-process and can be interrupted by a restart. Keep one API instance until shared rate limiting and durable jobs are in place.
+- Configure and test Neon backup/restore, monitoring, alerts, and incident ownership.
+- Review the LLM provider's privacy, retention, and regional terms before sending real resumes or job descriptions.
+
+Keep database credentials, signing keys, and provider API keys in Render's environment settings or a secret manager. Never commit them or place them in frontend configuration. The frontend's `API_BASE_URL` is public and is not a secret.
+
+## 🧰 Technology
+
+| Layer | Technologies |
+|---|---|
+| Frontend | Angular standalone app, TypeScript, RxJS |
+| API | Java 21, Spring Boot 3.5, Spring Security, Spring AI |
+| Persistence | Neon PostgreSQL, Spring Data JPA, Flyway, JSONB |
+| AI | Google Gemini Developer API |
+| Hosting | Render Docker web services |
+| API style | REST, Server-Sent Events, RFC 7807 problem details |
+
+## 📁 Repository map
 
 ```text
-backend/       Spring Boot 3, Java 21, Gradle, Spring AI, PostgreSQL
-frontend/      Angular standalone application
-docs/          Production deployment, architecture, API contract, and local setup
+backend/       Spring Boot API, domain, persistence, Flyway migrations
+frontend/      Angular application and production Nginx container
+docs/          Deployment, architecture, API contract, implementation, local setup
+render.yaml    Render services Blueprint
 docker-compose.yml
-render.yaml
 ```
 
-## Documentation
+## 📖 Documentation
 
 - [Production deployment to Render and Neon](docs/render-neon-deployment.md)
-- [Architecture and implementation notes](docs/architecture.md)
-- [Architecture diagrams](.github/modernize/assessment/engines/facts/architecture-diagram.md)
-- [Implementation guide](docs/implementation.md)
+- [Production architecture](docs/architecture.md)
 - [REST and SSE API contract](docs/api-contract.md)
+- [Implementation guide](docs/implementation.md)
+- [Architecture diagrams](.github/modernize/assessment/engines/facts/architecture-diagram.md)
 - [Optional local development and troubleshooting](docs/development.md)
 
-Local development uses Docker Compose or the Angular dev server; localhost URLs and development credentials are for local use only. They are not production service endpoints. See [development.md](docs/development.md).
+<details>
+<summary>🏠 Local development</summary>
+
+Local development uses Docker Compose or the Angular dev server. Localhost URLs and development credentials are for local use only; they are not production service endpoints. See [development.md](docs/development.md).
+
+</details>
