@@ -1,5 +1,47 @@
 # Round Forge AI architecture
 
+See the [detailed architecture diagram](../.github/modernize/assessment/engines/facts/architecture-diagram.md) for the application layers and component relationships, and the [implementation guide](implementation.md) for source locations and workflow details.
+
+## Deployment view
+
+The local Compose stack contains the Angular static site, Spring Boot API, and PostgreSQL. The browser talks to the site; the site proxies API and SSE requests to the backend. Gemini is an external model provider and is called only by the backend.
+
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
+```mermaid
+flowchart LR
+    dBrowser["Candidate browser"]
+    subgraph dCompose["Docker Compose"]
+        dWeb["Angular frontend"]
+        dApi["Spring Boot API"]
+        dDb[("PostgreSQL 16")]
+    end
+    dGemini["Google Gemini API"]
+
+    dBrowser -->|"web interface"| dWeb
+    dWeb -->|"REST and SSE requests"| dApi
+    dApi -->|"JPA and Flyway"| dDb
+    dApi -->|"Spring AI model calls"| dGemini
+```
+
+## Persistence relationships
+
+The schema keeps users, sessions, and turns relational while storing flexible context, blueprint, tracker, and report details as JSONB. LLM audit records can be retained without a session reference after session deletion.
+
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
+```mermaid
+flowchart LR
+    pUsers["users"]
+    pSessions["interview_sessions"]
+    pTurns["interview_turns"]
+    pReports["evaluation_reports"]
+    pAudit["llm_audit_logs"]
+
+    pUsers -->|"owns many"| pSessions
+    pSessions -->|"contains ordered turns"| pTurns
+    pSessions -->|"has one report"| pReports
+    pSessions -.->|"optional audit reference"| pAudit
+```
+
 ## Runtime shape
 
 - `backend/` is a Java 21 / Spring Boot 3.5 service built with Gradle. Spring Data JPA and Flyway persist interview state and reports in PostgreSQL JSONB columns. Spring AI uses the Gemini Developer API by default.

@@ -24,6 +24,8 @@ Docker Compose can alternatively run PostgreSQL locally. See [local setup and pr
 
 More detail:
 - [Architecture and implementation notes](docs/architecture.md)
+- [Architecture diagrams](.github/modernize/assessment/engines/facts/architecture-diagram.md)
+- [Implementation guide](docs/implementation.md)
 - [REST and SSE API contract](docs/api-contract.md)
 - [Local setup, Neon, Gemini, and troubleshooting](docs/development.md)
 
