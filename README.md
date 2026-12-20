@@ -14,9 +14,15 @@ An adaptive mock-interview platform that turns your experience and a job descrip
 [![Render](https://img.shields.io/badge/Hosted%20on-Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://render.com/)
 [![Neon](https://img.shields.io/badge/Database-Neon-00E599?style=for-the-badge&logo=postgresql&logoColor=111111)](https://neon.tech/)
 
-[🚀 Open the app](https://round-forge-web.onrender.com) · [▶️ Watch the walkthrough demo](https://youtu.be/VXji08ypm7c) · [🩺 API health](https://round-forge-api.onrender.com/actuator/health) · [📚 Deployment guide](docs/render-neon-deployment.md)
+[🚀 Open the app](https://round-forge-web.onrender.com) · [🩺 API health](https://round-forge-api.onrender.com/actuator/health) · [📚 Deployment guide](docs/render-neon-deployment.md)
 
 </div>
+
+## ▶️ Watch the walkthrough
+
+Click the thumbnail to play the YouTube demo:
+
+[![Round Forge AI walkthrough demo](https://img.youtube.com/vi/VXji08ypm7c/hqdefault.jpg)](https://www.youtube.com/watch?v=VXji08ypm7c)
 
 ---
 
