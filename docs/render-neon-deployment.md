@@ -49,7 +49,7 @@ The application tables are `evaluation_reports`, `interview_sessions`, `intervie
 ## 2. Deploy with the Render Blueprint
 
 1. In the [Render Dashboard](https://dashboard.render.com/), choose **New → Blueprint** and connect this repository.
-2. Render reads [`render.yaml`](../render.yaml) and creates two public web services:
+2. Render reads [`render`](../render.yaml) and creates two public web services:
    - `round-forge-api`: Spring Boot REST API, health-checked at `/actuator/health`.
    - `round-forge-web`: Angular/Nginx frontend, health-checked at `/`.
 3. In the API service's environment settings, provide the three Neon variables above, `PREPGUARD_JWT_SECRET_BASE64` (the generated Base64 value), and `GEMINI_API_KEY`.
@@ -79,4 +79,4 @@ The infrastructure can run on Render and Neon, but a successful deployment does 
 - Configure Neon backup/retention and test restore procedures. Confirm privacy, retention, and regional terms for the LLM provider; do not send real candidate resumes to a provider plan whose terms do not meet your requirements.
 - Set up alerts, logs, incident response, and an operational owner. Review privacy obligations and obtain appropriate user consent for resume and interview data processing.
 
-For local development and Docker Compose, see [development.md](development.md).
+For local development and Docker Compose, see [development](development.md).

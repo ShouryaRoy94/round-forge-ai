@@ -101,7 +101,7 @@ If you configure custom Render domains, use the actual service URLs in the Rende
 
 ## 🚀 Deploy and operate
 
-1. Connect the repository to Render using the root [`render.yaml`](render.yaml) Blueprint.
+1. Connect the repository to Render using the root [`render`](render.yaml) blueprint.
 2. Set the Neon pooled JDBC URL, database username/password, JWT signing key, and Gemini API key on the API service.
 3. Set `PREPGUARD_CORS_ALLOWED_ORIGINS` on the API and `API_BASE_URL` on the frontend to their respective public HTTPS origins.
 4. Deploy and confirm the API health check and Flyway migrations complete.
@@ -154,6 +154,10 @@ docker-compose.yml
 <details>
 <summary>🏠 Local development</summary>
 
-Local development uses Docker Compose or the Angular dev server. Localhost URLs and development credentials are for local use only; they are not production service endpoints. See [development.md](docs/development.md).
+Local development uses Docker Compose or the Angular dev server. Localhost URLs and development credentials are for local use only; they are not production service endpoints. See [development](docs/development.md).
 
 </details>
+
+## ⚖️ License
+
+This project is distributed under the [MIT License](LICENSE).

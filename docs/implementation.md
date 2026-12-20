@@ -1,6 +1,6 @@
 # Round Forge AI implementation guide
 
-This guide maps the implemented production workflow to source folders and runtime behavior. For deployed infrastructure, see the [Render and Neon deployment guide](render-neon-deployment.md); for endpoint payloads, see the [API contract](api-contract.md). Local-only setup is documented separately in [development.md](development.md).
+This guide maps the implemented production workflow to source folders and runtime behavior. For deployed infrastructure, see the [Render and Neon deployment guide](render-neon-deployment.md); for endpoint payloads, see the [API contract](api-contract.md). Local-only setup is documented separately in [development](development.md).
 
 ## Source map
 

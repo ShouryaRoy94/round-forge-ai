@@ -26,6 +26,7 @@ import { FeedbackOutletComponent } from './core/feedback-outlet.component';
         </nav>
       </header>
       <main><router-outlet /></main>
+      <footer class="app-footer">Created By: <span>Shourya Roy</span></footer>
       <pg-feedback-outlet />
     </div>
   `,
