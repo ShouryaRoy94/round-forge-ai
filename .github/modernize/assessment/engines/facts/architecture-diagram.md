@@ -4,7 +4,7 @@ Round Forge AI is a browser-based mock interview application with a stateless Sp
 
 ## Application Architecture
 
-<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->
 ```mermaid
 flowchart TD
     subgraph ClientLayer["Client Layer"]
@@ -66,7 +66,7 @@ PostgreSQL stores users, sessions, ordered interview turns, evaluation reports, 
 
 ## Component Relationships
 
-<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->
 ```mermaid
 flowchart LR
     subgraph cPresentation["Presentation"]

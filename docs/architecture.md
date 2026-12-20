@@ -6,7 +6,7 @@ See the [detailed architecture diagram](../.github/modernize/assessment/engines/
 
 Render hosts the public Angular/Nginx frontend and the public Spring Boot API as separate services, each with its own HTTPS URL. The browser calls the API directly using the frontend's runtime `API_BASE_URL`; the API allows the configured frontend origin through CORS and connects to Neon PostgreSQL over TLS. Gemini is called only by the backend. Local Compose is a separate development-only topology.
 
-<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->
 ```mermaid
 flowchart LR
     dBrowser["Candidate browser"]
@@ -36,7 +36,7 @@ flowchart LR
 
 The schema keeps users, sessions, and turns relational while storing flexible context, blueprint, tracker, and report details as JSONB. LLM audit records can be retained without a session reference after session deletion.
 
-<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->
 ```mermaid
 flowchart LR
     pUsers["users"]

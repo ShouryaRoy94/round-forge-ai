@@ -30,7 +30,7 @@ Do not submit sensitive candidate data to an LLM plan unless its privacy, retent
 
 ## System at a glance
 
-<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->
 ```mermaid
 flowchart LR
     rBrowser["Candidate browser"]
@@ -47,7 +47,7 @@ flowchart LR
 
 ## Interview workflow
 
-<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->
 ```mermaid
 flowchart TD
     rCandidate["Candidate"]

@@ -23,7 +23,7 @@ This guide maps the implemented production workflow to source folders and runtim
 
 ## Candidate workflow
 
-<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->
 ```mermaid
 flowchart TD
     wCandidate["Candidate"]
@@ -58,7 +58,7 @@ flowchart TD
 
 Session status is stored in `interview_sessions`; tracker details are stored separately as JSONB. The database enum includes `ABANDONED`, but no public API currently transitions a session to that status.
 
-<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->
 ```mermaid
 flowchart TD
     sDraft["DRAFT"]
