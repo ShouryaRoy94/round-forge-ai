@@ -111,7 +111,10 @@ export class DashboardComponent implements OnInit {
         totals.set(key, (totals.get(key) ?? 0) + score);
       }
     }
-    return [...totals.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]?.replace(/([A-Z])/g, ' $1') ?? '—';
+    return [...totals.entries()]
+      .sort((a, b) => b[1] - a[1])[0]?.[0]
+      ?.replace(/([A-Z])/g, ' $1')
+      .replace(/^./, character => character.toUpperCase()) ?? '—';
   });
   readonly frequentGap = computed(() => {
     const counts = new Map<string, number>();

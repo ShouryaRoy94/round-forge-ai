@@ -17,8 +17,12 @@ spring:
       read-timeout: 40s
   datasource:
     url: ${SPRING_DATASOURCE_URL}
-    username: ${SPRING_DATASOURCE_USERNAME:roundforge}
-    password: ${SPRING_DATASOURCE_PASSWORD:roundforge}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 0
+      connection-timeout: 30000
   jpa:
     open-in-view: false
     hibernate:
@@ -29,6 +33,8 @@ spring:
           time_zone: UTC
   flyway:
     enabled: true
+    default-schema: public
+    schemas: public
   servlet:
     multipart:
       max-file-size: 8MB

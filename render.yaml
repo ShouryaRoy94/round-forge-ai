@@ -8,6 +8,7 @@ services:
     dockerContext: ./backend
     healthCheckPath: /actuator/health
     envVars:
+      # Use the Supabase Session pooler host and port 5432, not the Transaction pooler.
       - key: SPRING_DATASOURCE_URL
         sync: false
       - key: SPRING_DATASOURCE_USERNAME

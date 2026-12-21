@@ -1,17 +1,17 @@
 # Round Forge AI local development only
 
-This guide is for local development and testing only. It does not configure production services. For the deployed Render frontend/API and Neon database, follow the [production deployment guide](render-neon-deployment.md).
+This guide is for local development and testing only. It does not configure production services. For the deployed Render frontend/API and Supabase database, follow the [production deployment guide](render-supabase-deployment.md).
 
 The examples below use local Docker Compose or a local Angular dev server. The Gemini Developer API Free tier has important privacy and terms restrictions; read the warning below before using it.
 
 ## What is free, and what to choose
 
-- **Database: Neon Free.** Current published allowance is 100 compute-hours per project, 1 GB storage per project, and scale-to-zero after five minutes idle. That is sufficient for a personal prototype. Limits and pricing can change; confirm them in the [Neon pricing page](https://neon.com/pricing).
+- **Database: Supabase PostgreSQL.** Use the Session pooler for the application, including Flyway migrations. Choose a database region close to the Render services and your users; the current Render Blueprint is in Singapore.
 - **LLM: Gemini Developer API Free.** `gemini-3.5-flash-lite` currently lists free token input/output. Its request rate limits are separate, model-specific, and may change; check the limits shown for your AI Studio project. Do not use a paid API key or enable billing if you require a hard $0 spend.
 - **Important privacy and terms warning:** Google says content submitted to unpaid Gemini services may be used to improve products and may be reviewed by people, and explicitly says not to submit sensitive, confidential, or personal information. Its current terms also restrict how unpaid services may be used in consumer-facing applications and by region. For this free setup, use synthetic resumes and fake job descriptions only. For real resumes, choose a local model such as Ollama (not wired into this configuration yet), or a provider/tier whose data terms meet your requirements.
 - **Local PostgreSQL alternative:** Docker Compose can run PostgreSQL locally if Docker Desktop is installed and running; this costs no hosted database fee.
 
-Official references: [Neon free plan](https://neon.com/pricing), [Neon connection setup](https://neon.com/docs/connect/connect-from-any-app), [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing), [Gemini API key setup](https://ai.google.dev/gemini-api/docs/api-key), and [Gemini API terms/data use](https://ai.google.dev/gemini-api/docs/terms).
+Official references: [Supabase documentation](https://supabase.com/docs), [Supabase pricing](https://supabase.com/pricing), [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing), [Gemini API key setup](https://ai.google.dev/gemini-api/docs/api-key), and [Gemini API terms/data use](https://ai.google.dev/gemini-api/docs/terms).
 
 ## 1. Install local tools
 
@@ -32,18 +32,19 @@ Set-Location ..
 
 The backend Gradle wrapper downloads the Gradle version used by this project.
 
-## 2. Create a free Neon PostgreSQL database
+## 2. Configure Supabase PostgreSQL
 
-1. Sign in at [Neon](https://console.neon.tech/) and create a project on the **Free** plan.
-2. Select the region nearest your development machine, create the default database/role, and open **Connect**.
-3. Copy the connection details. Use the pooled host (the hostname contains `-pooler`) for the app. Keep the host, database name, role/user, and password private.
-4. Build the JDBC URL from the copied host and database name:
+1. Create a project in [Supabase](https://supabase.com/). Choose a region near the Render services and users. Singapore is a good match for the included Render Blueprint; choose Mumbai if your services and users are primarily in India and the resulting cross-region latency is acceptable.
+2. In **Project Settings → Database → Connect**, choose **Session pooler** and copy the host, port (`5432`), database (`postgres`), username, and database password. The username is typically `postgres.<project-ref>`; use the exact values shown for your project.
+3. Use the Session pooler, not the Transaction pooler (normally port `6543`). A persistent session supports Flyway DDL and advisory locks and avoids transaction-pooler limitations.
+4. Build the JDBC URL from the Session pooler host:
 
    ```text
-   jdbc:postgresql://YOUR-POOLER-HOST/YOUR_DATABASE?sslmode=require
+   jdbc:postgresql://YOUR-SESSION-POOLER-HOST:5432/postgres?sslmode=require
    ```
 
-5. Flyway creates the tables automatically when the backend starts. No manual SQL setup is required.
+   Do not copy a libpq `channel_binding` option into the JDBC URL. This application uses the PostgreSQL JDBC driver; the URL above enables required TLS without URL rewriting.
+5. Set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` in the ignored root `.env` file. Flyway creates the tables automatically when the backend starts. No manual SQL setup is required.
 
 ### Local Docker PostgreSQL
 
@@ -53,7 +54,7 @@ The Compose file supplies PostgreSQL 16. To start it locally:
 2. From the repository root, start PostgreSQL:
 
    ```powershell
-   docker compose up -d postgres
+   docker compose --profile local-db up -d postgres
    ```
 
 3. Confirm the container is healthy and accepting connections:
@@ -63,7 +64,7 @@ The Compose file supplies PostgreSQL 16. To start it locally:
    docker compose exec -T postgres pg_isready -U roundforge -d roundforge
    ```
 
-4. Connect from the Windows host with `jdbc:postgresql://localhost:5432/roundforge`, database/user `roundforge`, and the Compose development password `change-me-locally`. The port is bound to localhost, not exposed to the LAN. This default password is for local development only.
+4. For a backend running directly on Windows, connect with `jdbc:postgresql://localhost:5432/roundforge`, username `roundforge`, and password `change-me-locally`. For the backend container, set the three `SPRING_DATASOURCE_*` values in `.env` to `jdbc:postgresql://postgres:5432/roundforge`, username `roundforge`, and password `change-me-locally`. The port is bound to localhost, not exposed to the LAN. This default password is for local development only.
 
 Compose stores database files in the named `roundforge-postgres` volume, so stopping/recreating the container preserves data. `docker compose down` keeps the volume; do not add `-v` unless you intend to delete the database. Changing `POSTGRES_PASSWORD` after the volume has been initialized does not change the existing database user's password.
 
@@ -91,12 +92,12 @@ Copy the printed Base64 value for the local environment variable in the next ste
 
 ## 5. Start the backend
 
-Open a PowerShell terminal at the repository root. The following uses the local Docker database; for Neon, replace the first three values with the connection details from Neon. Never include angle brackets literally.
+Open a PowerShell terminal at the repository root. The following values should match `.env`; use the Supabase Session pooler values by default, or local Docker values if you chose the local database. Never include angle brackets literally.
 
 ```powershell
-$env:SPRING_DATASOURCE_URL = 'jdbc:postgresql://localhost:5432/roundforge'
-$env:SPRING_DATASOURCE_USERNAME = 'roundforge'
-$env:SPRING_DATASOURCE_PASSWORD = 'change-me-locally'
+$env:SPRING_DATASOURCE_URL = 'jdbc:postgresql://YOUR-SESSION-POOLER-HOST:5432/postgres?sslmode=require'
+$env:SPRING_DATASOURCE_USERNAME = 'postgres.YOUR_PROJECT_REF'
+$env:SPRING_DATASOURCE_PASSWORD = 'YOUR_SUPABASE_DATABASE_PASSWORD'
 $env:PREPGUARD_CORS_ALLOWED_ORIGINS = 'http://localhost:4200'
 $env:GEMINI_API_KEY = 'YOUR_GEMINI_API_KEY'
 $env:PREPGUARD_JWT_SECRET_BASE64 = 'YOUR_GENERATED_BASE64_SECRET'
@@ -120,7 +121,7 @@ The `.env` file is git-ignored.
 
 ### Run the whole stack with Docker Compose
 
-The Compose file can build and run PostgreSQL, Spring Boot, and Angular together:
+The Compose file builds Spring Boot and Angular and connects to the Supabase database configured in `.env`. PostgreSQL can optionally be run locally instead:
 
 1. Create a private root `.env` from the example and edit it locally:
 
@@ -129,8 +130,8 @@ The Compose file can build and run PostgreSQL, Spring Boot, and Angular together
    notepad .env
    ```
 
-2. Keep the local PostgreSQL settings aligned with the already-initialized database (`roundforge` database/user and `change-me-locally` password). Set `GEMINI_API_KEY` to your own key and set `PREPGUARD_JWT_SECRET_BASE64` to a newly generated value from step 4. Never commit `.env`; do not put real keys in `.env.example`.
-3. If an Angular dev server is already running on port 4200, stop it first. Then, from the repository root, build and start all services:
+2. Set the Supabase Session pooler values in `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`. Set `GEMINI_API_KEY` to your own key and `PREPGUARD_JWT_SECRET_BASE64` to a newly generated value from step 4. Never commit `.env`; do not put real keys in `.env.example`.
+3. If an Angular dev server is already running on port 4200, stop it first. For Supabase, from the repository root, build and start the app services:
 
    ```powershell
    docker compose up --build -d
@@ -139,6 +140,13 @@ The Compose file can build and run PostgreSQL, Spring Boot, and Angular together
    ```
 
 4. Wait for the backend to report that it started and Flyway completed, then open `http://localhost:4200`. The app's services are published only on localhost.
+
+To run the same stack against the local PostgreSQL container, change the datasource settings as described above, then start the database and app services:
+
+```powershell
+docker compose --profile local-db up -d postgres
+docker compose up --build -d backend frontend
+```
 
 To stop the stack without deleting the database, run `docker compose down`.
 
@@ -163,11 +171,11 @@ The Angular dev server starts at `http://localhost:4200` and proxies `/api` to t
 ## Troubleshooting
 
 - **Backend reports missing signing secret:** Set `PREPGUARD_JWT_SECRET_BASE64` in the same terminal that runs Gradle. It must decode from Base64 to at least 32 bytes.
-- **Database connection fails:** Verify the Neon host, database, role, password, and `sslmode=require`; make sure you used the correct project/branch.
+- **Database connection fails:** Verify the Supabase Session pooler host and port `5432`, database, project-specific username, password, and `sslmode=require`. Confirm the URL points to the intended Supabase project.
 - **Gemini 401:** Verify the API key and wait up to one minute after creating a new authorization key.
 - **Gemini quota/rate error:** Check the model-specific AI Studio rate limit; free-tier availability is not an unlimited guarantee.
 - **Frontend API request fails:** Confirm the backend is listening on port 8080; the Angular dev server proxies API requests there.
 - **Port already in use:** Stop the other process using 4200 or 8080, or configure a different port.
-- **Docker Desktop is unavailable:** Use Neon as described above; the app can run without local Docker.
+- **Docker Desktop is unavailable:** Connect the backend directly to Supabase as described above; Docker is not required for local backend development.
 
-This is a local development setup, not a production security review. For Render and Neon deployment instructions, see the [production deployment guide](render-neon-deployment.md). The guide also documents the remaining security and operational limitations to address before processing real candidate data or scaling the application.
+This is a local development setup, not a production security review. For Render and Supabase deployment instructions, see the [production deployment guide](render-supabase-deployment.md). The guide also documents the remaining security and operational limitations to address before processing real candidate data or scaling the application.

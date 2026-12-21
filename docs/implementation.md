@@ -1,6 +1,6 @@
 # Round Forge AI implementation guide
 
-This guide maps the implemented production workflow to source folders and runtime behavior. For deployed infrastructure, see the [Render and Neon deployment guide](render-neon-deployment.md); for endpoint payloads, see the [API contract](api-contract.md). Local-only setup is documented separately in [development](development.md).
+This guide maps the implemented production workflow to source folders and runtime behavior. For deployed infrastructure, see the [Render and Supabase deployment guide](render-supabase-deployment.md); for endpoint payloads, see the [API contract](api-contract.md). Local-only setup is documented separately in [development](development.md).
 
 ## Source map
 
@@ -120,7 +120,7 @@ Set-Location ..
 docker build -f frontend\Dockerfile frontend
 ```
 
-For local development only, `docker compose up --build -d` starts PostgreSQL, the API, and the frontend. Flyway applies schema migrations when the backend connects to the configured database. This local stack is not the production deployment.
+For local development, `docker compose up --build -d` starts the API and frontend using the configured Supabase database. To use the optional local PostgreSQL container, start it with `docker compose --profile local-db up -d postgres`, configure the datasource for the `postgres` Compose hostname, then run `docker compose up --build -d backend frontend`. Flyway applies schema migrations when the backend connects. This local stack is not the production deployment.
 
 ## Extending the implementation
 
